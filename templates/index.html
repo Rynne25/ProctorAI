@@ -1055,15 +1055,24 @@ body {
     <!-- ================= 2. MAIN CONTAINER ================= -->
     <div class="app-container">
 
-        <!-- BANNER THÔNG BÁO DEMO MODE (GITHUB PAGES) -->
-        <div id="demoBanner" style="display:none; align-items:center; justify-content:space-between; background:rgba(37,99,235,0.15); border:1px solid rgba(59,130,246,0.4); padding:10px 18px; border-radius:12px; font-size:12px; color:#93c5fd; margin-bottom:4px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <span style="background:#2563eb; color:white; font-size:10px; font-weight:700; padding:2px 8px; border-radius:9999px;">WEB DEMO</span>
-                <span>Bản Trình Diễn Web (GitHub Pages) • Chế độ mô phỏng tương tác khách quan</span>
+                <!-- BANNER THÔNG BÁO DEMO MODE (GITHUB PAGES) -->
+        <div id="demoBanner" style="display:none; align-items:center; justify-content:space-between; background:rgba(30, 41, 59, 0.85); border:1px solid rgba(56, 189, 248, 0.4); padding:10px 18px; border-radius:12px; font-size:12px; color:#e2e8f0; margin-bottom:4px; box-shadow:0 4px 14px rgba(0,0,0,0.4);">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="background:#2563eb; color:white; font-size:10px; font-weight:800; padding:3px 8px; border-radius:9999px; letter-spacing:0.5px;">WEB DEMO</span>
+                <span style="font-weight:600; color:#38bdf8;">Chế Độ Trình Diễn Tương Tác GitHub Pages</span>
+                <span style="color:#64748b;">|</span>
+                <button id="btnToggleWebcam" style="background:#0f172a; border:1px solid #38bdf8; color:#38bdf8; padding:4px 12px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                    Bật Webcam Của Bạn
+                </button>
+                <button id="btnSimulateViolation" style="background:#0f172a; border:1px solid #ef4444; color:#f87171; padding:4px 12px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    Giả Lập Vi Phạm (Test Còi Báo)
+                </button>
             </div>
             <div style="display:flex; gap:12px; align-items:center;">
-                <a href="https://github.com/Rynne25/ProctorAI" target="_blank" style="color:#60a5fa; text-decoration:none; font-weight:600;">GitHub Repo</a>
-                <a href="simulation_pnp.html" style="color:#34d399; text-decoration:none; font-weight:600;">Mô phỏng 3D solvePnP &rarr;</a>
+                <a href="https://github.com/Rynne25/ProctorAI" target="_blank" style="color:#94a3b8; text-decoration:none; font-weight:600; font-size:12px;">GitHub Repo &rarr;</a>
+                <a href="simulation_pnp.html" style="color:#34d399; text-decoration:none; font-weight:700; font-size:12px;">Mô phỏng 3D solvePnP &rarr;</a>
             </div>
         </div>
 
@@ -1141,8 +1150,10 @@ body {
                     </div>
 
                     <!-- Khung phát Video MJPEG -->
-                    <div class="video-viewport">
-                        <img id="videoStream" src="/video_feed" alt="Đang kết nối camera...">
+                    <div class="video-viewport" id="videoViewport">
+                        <img id="videoStream" src="/video_feed" alt="Camera Stream" style="display:block; width:100%; height:100%; object-fit:contain;">
+                        <canvas id="demoCanvas" width="640" height="480" style="display:none; width:100%; height:100%; object-fit:contain; background:#000;"></canvas>
+                        <video id="webcamVideo" autoplay playsinline muted style="display:none; width:100%; height:100%; object-fit:contain;"></video>
                         <!-- Lớp phủ Standby khi TẮT hệ thống -->
                         <div class="standby-screen" id="standbyScreen">
                             <div class="standby-content">
@@ -1251,10 +1262,14 @@ body {
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // ==================== 0. CHẾ ĐỘ DEMO WEB (GITHUB PAGES / STANDALONE) ====================
+        // ==================== 0. CHẾ ĐỘ DEMO WEB TƯƠNG TÁC (GITHUB PAGES) ====================
     const isStaticDemo = window.location.protocol === 'file:' || window.location.hostname.includes('github.io') || (window.location.port !== '8000' && window.location.port !== '8080');
     let demoModeActive = false;
+    let demoSimInterval = null;
+    let isWebcamStreaming = false;
+    let simulatedViolationActive = false;
 
+    // Danh sách 4 bằng chứng thực tế từ demo_assets
     const DEMO_SNAPSHOTS = [
         {
             id: 1,
@@ -1262,7 +1277,7 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'Phát hiện ĐIỆN THOẠI (92%)',
             category: 'phone',
             duration: '2.8s',
-            image_url: 'screenshots/violation_phone.jpg'
+            image_url: 'demo_assets/violation_phone.jpg'
         },
         {
             id: 2,
@@ -1270,7 +1285,7 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'Quay đầu sang trái (Yaw: -34.8°)',
             category: 'head_pose',
             duration: '2.4s',
-            image_url: 'screenshots/violation_head_turn.jpg'
+            image_url: 'demo_assets/violation_head_turn.jpg'
         },
         {
             id: 3,
@@ -1278,7 +1293,7 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'Phát hiện người thứ hai trong phòng thi',
             category: 'multiple_faces',
             duration: 'TỨC THỜI (1.2s)',
-            image_url: 'screenshots/violation_multi_face.jpg'
+            image_url: 'demo_assets/violation_multi_face.jpg'
         },
         {
             id: 4,
@@ -1286,33 +1301,187 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'MÁY TÍNH CẦM TAY (Casio FX-580 - Hợp lệ)',
             category: 'calculator',
             duration: '0.0s',
-            image_url: 'screenshots/calculator_valid.jpg'
+            image_url: 'demo_assets/calculator_valid.jpg'
         }
     ];
 
     function initDemoMode() {
         if (demoModeActive) return;
         demoModeActive = true;
+        console.log('⚡ ProctorAI: Đang chạy Chế Độ Trình Diễn Web (GitHub Pages)');
 
         const banner = document.getElementById('demoBanner');
         if (banner) banner.style.display = 'flex';
 
-        // Điền số liệu KPI mẫu
+        // Điền số liệu thống kê KPI mẫu
         if (kpiTotalEl) kpiTotalEl.textContent = '3';
         if (kpiPhoneEl) kpiPhoneEl.textContent = '1';
         if (kpiCalcEl) kpiCalcEl.textContent = '1';
         if (kpiPoseEl) kpiPoseEl.textContent = '1';
         if (kpiFaceEl) kpiFaceEl.textContent = '1';
 
-        // Nạp danh sách bằng chứng mẫu
-        allSnapshots = DEMO_SNAPSHOTS;
+        // Nạp 4 bằng chứng thực tế
+        allSnapshots = [...DEMO_SNAPSHOTS];
         renderSnapshots();
 
-        // Xử lý camera: Dùng webcam trình duyệt hoặc ảnh demo
+        // Kích hoạt Canvas Demo giả lập luồng hình ảnh có HUD
+        startDemoCanvasStream();
+
+        // Xử lý nút bật webcam thật
+        const btnToggleWebcam = document.getElementById('btnToggleWebcam');
+        if (btnToggleWebcam) {
+            btnToggleWebcam.addEventListener('click', toggleUserWebcam);
+        }
+
+        // Xử lý nút giả lập vi phạm
+        const btnSimulateViolation = document.getElementById('btnSimulateViolation');
+        if (btnSimulateViolation) {
+            btnSimulateViolation.addEventListener('click', triggerSimulatedViolation);
+        }
+    }
+
+    // Vẽ Canvas Demo Stream với HUD sống động
+    function startDemoCanvasStream() {
         const videoStreamImg = document.getElementById('videoStream');
-        if (videoStreamImg) {
+        const demoCanvas = document.getElementById('demoCanvas');
+        if (!demoCanvas) return;
+
+        if (videoStreamImg) videoStreamImg.style.display = 'none';
+        demoCanvas.style.display = 'block';
+
+        const ctx = demoCanvas.getContext('2d');
+        const baseImg = new Image();
+        baseImg.src = 'demo_assets/demo_stream.jpg';
+
+        let frameCount = 0;
+
+        function drawDemoFrame() {
+            if (!demoModeActive) return;
+            frameCount++;
+
+            // Vẽ nền video (ảnh chụp thực tế hoặc frame từ webcam)
+            const webcamVideo = document.getElementById('webcamVideo');
+            if (isWebcamStreaming && webcamVideo && webcamVideo.readyState >= 2) {
+                ctx.save();
+                ctx.scale(-1, 1); // Flip gương
+                ctx.drawImage(webcamVideo, -640, 0, 640, 480);
+                ctx.restore();
+            } else if (baseImg.complete && baseImg.naturalWidth > 0) {
+                ctx.drawImage(baseImg, 0, 0, 640, 480);
+            } else {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, 640, 480);
+            }
+
+            // Thanh HUD tối phía trên
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.fillRect(0, 0, 640, 54);
+
+            // Tính toán góc mô phỏng dao động tự nhiên
+            const pitch = (Math.sin(frameCount * 0.05) * 2.5 + 1.2).toFixed(1);
+            const yaw = simulatedViolationActive ? '-34.8' : (Math.cos(frameCount * 0.04) * 3.8 - 1.5).toFixed(1);
+
+            // Trạng thái HUD
+            if (simulatedViolationActive) {
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 17px sans-serif';
+                ctx.fillText('CẢNH BÁO VI PHẠM: Sử dụng ĐIỆN THOẠI (2.0s)', 16, 24);
+
+                // Vẽ Bounding box điện thoại đỏ
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(380, 240, 110, 160);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(380, 218, 120, 22);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('PHONE (92%)', 386, 234);
+            } else {
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 17px sans-serif';
+                ctx.fillText('STATUS: BÌNH THƯỜNG - HỢP LỆ (30.0 FPS)', 16, 24);
+
+                // Khung nhận diện khuôn mặt an toàn
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(220, 120, 200, 250);
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(220, 98, 140, 22);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('THÍ SINH: HỢP LỆ', 226, 114);
+            }
+
+            // Thông tin góc nhìn Telemetry
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '13px monospace';
+            ctx.fillText(`Góc nhìn: Pitch: ${pitch}° | Yaw: ${yaw}°  |  FaceMesh 6 mốc SQPNP`, 16, 44);
+
+            requestAnimationFrame(drawDemoFrame);
+        }
+
+        requestAnimationFrame(drawDemoFrame);
+    }
+
+    // Bật/tắt webcam thật của người dùng
+    function toggleUserWebcam() {
+        const webcamVideo = document.getElementById('webcamVideo');
+        const btn = document.getElementById('btnToggleWebcam');
+        if (!webcamVideo) return;
+
+        if (isWebcamStreaming) {
+            // Tắt webcam
+            if (webcamVideo.srcObject) {
+                webcamVideo.srcObject.getTracks().forEach(track => track.stop());
+                webcamVideo.srcObject = null;
+            }
+            isWebcamStreaming = false;
+            if (btn) btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg> Bật Webcam Của Bạn';
+        } else {
+            // Bật webcam
             if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
                 navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+                    .then(stream => {
+                        webcamVideo.srcObject = stream;
+                        webcamVideo.play();
+                        isWebcamStreaming = true;
+                        if (btn) btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg> Tắt Webcam';
+                    })
+                    .catch(err => {
+                        alert('Không thể truy cập camera: ' + (err.message || 'Quyền camera bị từ chối'));
+                    });
+            } else {
+                alert('Trình duyệt không hỗ trợ WebRTC getUserMedia.');
+            }
+        }
+    }
+
+    // Giả lập vi phạm
+    function triggerSimulatedViolation() {
+        simulatedViolationActive = !simulatedViolationActive;
+        const btn = document.getElementById('btnSimulateViolation');
+
+        if (simulatedViolationActive) {
+            if (btn) btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Đang Giả Lập... (Nhấn để tắt)';
+            if (kpiTotalEl) kpiTotalEl.textContent = String(parseInt(kpiTotalEl.textContent || '0') + 1);
+            if (kpiPhoneEl) kpiPhoneEl.textContent = String(parseInt(kpiPhoneEl.textContent || '0') + 1);
+
+            // Thêm sự kiện vi phạm vào đầu danh sách
+            const newSnap = {
+                id: allSnapshots.length + 1,
+                timestamp: '20261127_LIVE_ALERT',
+                type: 'Phát hiện ĐIỆN THOẠI (Test Vi Phạm)',
+                category: 'phone',
+                duration: '2.0s',
+                image_url: 'demo_assets/violation_phone.jpg'
+            };
+            allSnapshots.unshift(newSnap);
+            renderSnapshots();
+        } else {
+            if (btn) btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg> Giả Lập Vi Phạm (Test Còi Báo)';
+        }
+    }
+ })
                     .then(stream => {
                         const videoEl = document.createElement('video');
                         videoEl.id = 'videoStream';
