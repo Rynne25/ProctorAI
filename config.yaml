@@ -24,33 +24,44 @@ yolo:
   model_path: "models/best.pt"
   confidence_threshold: 0.7
   frame_skip: 5
-  # Danh mục quy tắc nhận diện thiết bị linh hoạt (Dễ dàng mở rộng thêm tai nghe, smartwatch, tài liệu...)
+  # Danh mục quy tắc nhận diện thiết bị linh hoạt (Hỗ trợ mở rộng tai nghe, smartwatch, tài liệu, laptop...)
   device_rules:
     phone:
       label: "ĐIỆN THOẠI"
       is_violation: true
       warning_text: "Sử dụng ĐIỆN THOẠI"
       color: [0, 0, 255] # Đỏ
+      aliases: ["phone", "cell phone", "mobile", "smartphone", "iphone", "telephone"]
     calculator:
       label: "MÁY TÍNH CẦM TAY"
       is_violation: false
       warning_text: "MÁY TÍNH (HỢP LỆ)"
       color: [0, 255, 0] # Xanh lá
+      aliases: ["calculator", "calc", "casio"]
     smartwatch:
       label: "ĐỒNG HỒ THÔNG MINH"
       is_violation: true
       warning_text: "Sử dụng ĐỒNG HỒ THÔNG MINH"
       color: [0, 0, 255]
+      aliases: ["smartwatch", "watch", "clock", "apple watch", "dong ho"]
     earphone:
       label: "TAI NGHE"
       is_violation: true
       warning_text: "Đeo TAI NGHE / AIRPODS"
       color: [0, 0, 255]
+      aliases: ["earphone", "earphones", "headphone", "headphones", "airpod", "airpods", "earbuds", "tai nghe"]
     book:
       label: "TÀI LIỆU"
       is_violation: true
       warning_text: "Sử dụng TÀI LIỆU / GIẤY THI"
       color: [0, 0, 255]
+      aliases: ["book", "notebook", "paper", "document", "notes", "tai lieu"]
+    laptop:
+      label: "MÁY TÍNH PHỤ / TABLET"
+      is_violation: true
+      warning_text: "Sử dụng LAPTOP / TABLET PHỤ"
+      color: [0, 0, 255]
+      aliases: ["laptop", "computer", "tablet", "ipad"]
 
 paths:
   screenshots_dir: "screenshots"

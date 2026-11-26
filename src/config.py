@@ -46,13 +46,43 @@ class YoloConfig:
             "label": "ĐIỆN THOẠI",
             "is_violation": True,
             "warning_text": "Sử dụng ĐIỆN THOẠI",
-            "color": [0, 0, 255]
+            "color": [0, 0, 255],
+            "aliases": ["phone", "cell phone", "mobile", "smartphone", "iphone", "telephone"]
         },
         "calculator": {
             "label": "MÁY TÍNH CẦM TAY",
             "is_violation": False,
             "warning_text": "MÁY TÍNH (HỢP LỆ)",
-            "color": [0, 255, 0]
+            "color": [0, 255, 0],
+            "aliases": ["calculator", "calc", "casio"]
+        },
+        "smartwatch": {
+            "label": "ĐỒNG HỒ THÔNG MINH",
+            "is_violation": True,
+            "warning_text": "Sử dụng ĐỒNG HỒ THÔNG MINH",
+            "color": [0, 0, 255],
+            "aliases": ["smartwatch", "watch", "clock", "apple watch", "dong ho"]
+        },
+        "earphone": {
+            "label": "TAI NGHE",
+            "is_violation": True,
+            "warning_text": "Đeo TAI NGHE / AIRPODS",
+            "color": [0, 0, 255],
+            "aliases": ["earphone", "earphones", "headphone", "headphones", "airpod", "airpods", "earbuds", "tai nghe"]
+        },
+        "book": {
+            "label": "TÀI LIỆU",
+            "is_violation": True,
+            "warning_text": "Sử dụng TÀI LIỆU / GIẤY THI",
+            "color": [0, 0, 255],
+            "aliases": ["book", "notebook", "paper", "document", "notes", "tai lieu"]
+        },
+        "laptop": {
+            "label": "MÁY TÍNH PHỤ / TABLET",
+            "is_violation": True,
+            "warning_text": "Sử dụng LAPTOP / TABLET PHỤ",
+            "color": [0, 0, 255],
+            "aliases": ["laptop", "computer", "tablet", "ipad"]
         }
     })
 

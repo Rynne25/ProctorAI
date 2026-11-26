@@ -63,6 +63,18 @@ def get_system_status():
     return JSONResponse(content=state_manager.get_snapshot_data())
 
 
+@app.get("/api/model_info")
+def get_model_info():
+    detector = camera_worker.yolo
+    return JSONResponse(content={
+        "model_path": detector.model_path,
+        "model_file": os.path.basename(detector.model_path),
+        "classes_count": len(detector.classes),
+        "classes": detector.classes,
+        "supported_rules": cfg.yolo.device_rules
+    })
+
+
 @app.post("/api/toggle_system")
 def toggle_system():
     new_state = state_manager.toggle_system()
