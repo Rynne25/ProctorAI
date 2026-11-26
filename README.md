@@ -1,6 +1,8 @@
 # 🛡️ ProctorAI - Hệ Thống Giám Sát Phòng Thi Thông Minh
 
 <p align="center">
+  <a href="https://rynne25.github.io/ProctorAI/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Live Demo"></a>
+  <a href="https://github.com/Rynne25/ProctorAI"><img src="https://img.shields.io/badge/GitHub-Rynne25%2FProctorAI-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/YOLO11-Ultralytics-00FFFF?style=for-the-badge&logo=yolo&logoColor=black" alt="YOLO11">
@@ -8,6 +10,9 @@
   <img src="https://img.shields.io/badge/OpenCV-SQPNP-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV">
   <img src="https://img.shields.io/badge/SIC-Capstone_Project-1428A0?style=for-the-badge" alt="SIC">
 </p>
+
+> 🌐 **Trải Nghiệm Web Trực Quan 3D (GitHub Pages):** [https://rynne25.github.io/ProctorAI/](https://rynne25.github.io/ProctorAI/)  
+> 📄 **Báo Cáo Đồ Án Kỹ Thuật Chi Tiết:** [BaoCao_DoAn_CDIO_ProctorAI.docx](BaoCao_DoAn_CDIO_ProctorAI.docx)
 
 ---
 
